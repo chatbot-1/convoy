@@ -1,0 +1,407 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/big-shoulders-display";
+@import "maplibre-gl/dist/maplibre-gl.css" layer(base);
+
+/*
+ * Convoy design tokens.
+ * Night tarmac surfaces, milestone-white type, and one accent: the yellow cap of
+ * an Indian national-highway milestone. Yellow is reserved for "now" and for the
+ * single primary action on a screen. Rider colours live only in the data, and
+ * the data is the decoration: each ride's own route, climb and riders.
+ */
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Big Shoulders Display Variable", "Arial Narrow", ui-sans-serif, sans-serif;
+
+  --color-tarmac: #11171c;
+  --color-shoulder: #161e24;
+  --color-lane: #1c262e;
+  --color-kerb: #26313a;
+  --color-gravel: #3a4752;
+  --color-fog: #8695a1;
+  --color-mist: #b6c0c8;
+  --color-stone: #eeebe3;
+  --color-milestone: #f4c20d;
+  --color-milestone-hi: #ffd645;
+  --color-ink: #191405;
+  --color-signal: #ff6a55;
+  --color-go: #34d9a9;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --shadow-float: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -8px rgb(0 0 0 / 0.55);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 48px -16px rgb(0 0 0 / 0.65);
+  --shadow-deep: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 2px 4px rgb(0 0 0 / 0.35), 0 40px 80px -24px rgb(0 0 0 / 0.8);
+}
+
+@layer base {
+  html {
+    background: var(--color-tarmac);
+    color: var(--color-stone);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    color-scheme: dark;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  /* Film grain, so large dark areas read as a surface rather than a void. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  ::selection {
+    background: var(--color-milestone);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-milestone);
+    outline-offset: 2px;
+  }
+  button,
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 0.92;
+}
+
+@utility hairline {
+  border-color: var(--color-kerb);
+}
+
+@utility scrollbar-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gravel) transparent;
+}
+
+/*
+ * Surfaces. Three heights: the road (page), the shoulder (a raised panel) and
+ * the plate (an object you can pick up: a ride pass, a ride card). Each step up
+ * gets lighter, gains a top highlight and casts a longer shadow.
+ */
+@utility surface-shoulder {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.018), transparent 40%), var(--color-shoulder);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  box-shadow: var(--shadow-lift);
+}
+@utility surface-plate {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent 50%), var(--color-lane);
+  border: 1px solid rgb(255 255 255 / 0.075);
+  box-shadow: var(--shadow-deep);
+}
+
+/* ---------- the ride pass ---------- */
+
+/* Notches cut out of both edges where the stub tears off. */
+.pass {
+  --notch: 11px;
+  --at: calc(100% - var(--stub));
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at var(--at) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--at) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at var(--at) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--at) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+}
+.pass__tear {
+  background-image: linear-gradient(to bottom, rgb(17 23 28 / 0.32) 50%, transparent 50%);
+  background-size: 1px 9px;
+  background-repeat: repeat-y;
+  background-position: center;
+}
+@container pass (max-width: 499px) {
+  /* The stub moves under the pass when there isn't room beside it. */
+  .pass {
+    --at: 0;
+    -webkit-mask:
+      radial-gradient(circle var(--notch) at 0 calc(100% - var(--stub)), transparent 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% calc(100% - var(--stub)), transparent 98%, #000) right / 51% 100% no-repeat;
+    mask:
+      radial-gradient(circle var(--notch) at 0 calc(100% - var(--stub)), transparent 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% calc(100% - var(--stub)), transparent 98%, #000) right / 51% 100% no-repeat;
+  }
+  .pass__tear {
+    background-image: linear-gradient(to right, rgb(17 23 28 / 0.32) 50%, transparent 50%);
+    background-size: 9px 1px;
+    background-repeat: repeat-x;
+  }
+}
+
+/* ---------- route signatures ---------- */
+
+.sketch-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw var(--draw-ms, 1600ms) var(--ease-in-out-quart) var(--draw-delay, 0ms) forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.sketch-pop {
+  animation: pop 380ms var(--ease-out-quart) both;
+  animation-delay: var(--pop-delay, 0ms);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* ---------- the milestone ---------- */
+
+.milestone {
+  --w: 104px;
+  width: var(--w);
+  border-radius: calc(var(--w) / 2) calc(var(--w) / 2) 5px 5px;
+  background: #f2efe7;
+  color: #111;
+  overflow: hidden;
+  box-shadow:
+    inset -8px 0 0 rgb(0 0 0 / 0.06),
+    0 14px 30px -10px rgb(0 0 0 / 0.7);
+  text-align: center;
+  user-select: none;
+}
+.milestone__cap {
+  background: var(--color-milestone);
+  height: calc(var(--w) * 0.46);
+  display: grid;
+  place-items: end center;
+  padding-bottom: 4px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(var(--w) * 0.15);
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.milestone__value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(var(--w) * 0.44);
+  line-height: 1;
+  padding-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.milestone__unit {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--w) * 0.16);
+  padding-bottom: 10px;
+  line-height: 1.1;
+}
+
+/* ---------- riders on the map ---------- */
+
+.rm {
+  position: relative;
+  width: 0;
+  height: 0;
+  pointer-events: auto;
+}
+.rm__dot {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--c);
+  color: #0d1216;
+  border: 2px solid #0d1216;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent),
+    0 6px 16px rgb(0 0 0 / 0.55);
+  display: grid;
+  place-items: center;
+  font: 700 10px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+  transition: transform 160ms var(--ease-out-quart);
+}
+.rm:hover .rm__dot,
+.rm[data-focus] .rm__dot {
+  transform: scale(1.18);
+}
+.rm__tag {
+  position: absolute;
+  left: 17px;
+  top: -11px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px 0 6px;
+  border-radius: 999px;
+  background: rgb(14 19 23 / 0.88);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  color: var(--color-stone);
+  font: 600 12px/1 var(--font-sans);
+  white-space: nowrap;
+  transition: opacity 180ms ease;
+}
+.rm__tag[hidden] {
+  display: flex;
+  opacity: 0;
+  pointer-events: none;
+}
+.rm__role {
+  display: none;
+  width: 14px;
+  height: 14px;
+  color: var(--color-milestone);
+}
+.rm[data-role="lead"] .rm__role,
+.rm[data-role="sweep"] .rm__role {
+  display: block;
+}
+.rm[data-role="sweep"] .rm__role {
+  color: var(--color-mist);
+}
+.rm[data-absent] {
+  display: none;
+}
+
+.pin-photo {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  border: 2px solid #f2efe7;
+  background: #222 center / cover no-repeat;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.55);
+  transform-origin: 50% 100%;
+  animation: pin-in 420ms var(--ease-out-quart) both;
+  cursor: zoom-in;
+}
+.pin-stop {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px 3px 5px;
+  border-radius: 999px;
+  background: rgb(14 19 23 / 0.86);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  color: var(--color-mist);
+  font: 600 11px/1 var(--font-sans);
+  white-space: nowrap;
+  animation: pin-in 420ms var(--ease-out-quart) both;
+}
+@keyframes pin-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.85);
+  }
+}
+
+/* ---------- MapLibre chrome, re-skinned ---------- */
+
+.maplibregl-ctrl-attrib {
+  background: rgb(17 23 28 / 0.72) !important;
+  color: var(--color-fog) !important;
+  font-size: 10px !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--color-mist) !important;
+}
+.maplibregl-ctrl-attrib-button {
+  filter: invert(0.85);
+}
+.maplibregl-ctrl-group {
+  background: var(--color-shoulder) !important;
+  border: 1px solid var(--color-kerb);
+  box-shadow: var(--shadow-float) !important;
+}
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--color-kerb) !important;
+}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(0.9);
+}
+.maplibregl-canvas:focus-visible {
+  outline: 2px solid var(--color-milestone);
+  outline-offset: -2px;
+}
+
+/* ---------- motion ---------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 106 85 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgb(255 106 85 / 0);
+  }
+}
+.animate-rise {
+  animation: rise 360ms var(--ease-out-quart) both;
+}
+.animate-fade {
+  animation: fade 240ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

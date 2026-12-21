@@ -1,0 +1,26 @@
+{
+  "name": "convoy",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"npm run dev -w @convoy/api\" \"npm run dev -w @convoy/web\"",
+    "build": "npm run build -w @convoy/web",
+    "start": "npm run start -w @convoy/api",
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/core && tsc -p apps/api && tsc -p apps/web",
+    "demo:route": "node scripts/fetch-demo-route.mjs",
+    "reset": "rm -rf data"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
