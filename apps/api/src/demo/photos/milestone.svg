@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9DDE6"/><stop offset="1" stop-color="#EEF0E4"/></linearGradient>
+    <clipPath id="stone"><path d="M460 330 a140 140 0 0 1 280 0 V760 H460Z"/></clipPath>
+  </defs>
+  <rect width="1200" height="900" fill="url(#sky)"/>
+  <path d="M0 520 L160 470 L340 506 L520 450 L700 500 L880 456 L1060 498 L1200 470 V900 H0Z" fill="#9DB6A9"/>
+  <rect y="640" width="1200" height="260" fill="#7B9A57"/>
+  <path d="M0 900 L0 790 L1200 700 L1200 900Z" fill="#45474B"/>
+  <path d="M0 846 L1200 760" stroke="#F2EEE3" stroke-width="6" stroke-dasharray="40 30"/>
+  <ellipse cx="612" cy="770" rx="190" ry="24" fill="#000" opacity=".22"/>
+  <rect x="430" y="740" width="340" height="40" rx="4" fill="#BDB7A6"/>
+  <g clip-path="url(#stone)">
+    <rect x="460" y="190" width="280" height="580" fill="#F5F2EA"/>
+    <rect x="460" y="190" width="280" height="160" fill="#F4C20D"/>
+    <rect x="700" y="190" width="40" height="580" fill="#000" opacity=".07"/>
+  </g>
+  <path d="M460 330 a140 140 0 0 1 280 0 V760 H460Z" fill="none" stroke="#2A2A2A" stroke-opacity=".25" stroke-width="3"/>
+  <g font-family="Kohinoor Devanagari, Noto Sans Devanagari, Mukta, sans-serif" font-weight="700" fill="#111" text-anchor="middle">
+    <text x="600" y="300" font-size="58">कसौली</text>
+  </g>
+  <g font-family="Helvetica, Arial, sans-serif" font-weight="700" fill="#111" text-anchor="middle">
+    <text x="600" y="430" font-size="56" letter-spacing="2">KASAULI</text>
+    <text x="600" y="610" font-size="170">0</text>
+    <text x="600" y="690" font-size="48">km</text>
+  </g>
+</svg>
